@@ -81,7 +81,8 @@ legend { padding: 0; margin-bottom: 10px; font: 600 1.25rem var(--titulo); }
 
 .culturas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .nova-linha { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
-.nova-linha span { color: var(--apagado); font-size: 1rem; line-height: 1.25; }
+.explica { display: flex; align-items: center; gap: 8px; color: var(--apagado); font-size: 0.85rem; line-height: 1.25; }
+.explica svg { flex-shrink: 0; width: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .somar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .somar .opcao { min-height: 60px; font-size: 1.25rem; font-weight: 600; }
 .somar .opcao:active { background: var(--cor); color: var(--sobre-cor); }

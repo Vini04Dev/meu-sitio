@@ -113,7 +113,13 @@ export default function Formulario({ culturas, inicial, onSalvar, onApagar, onCa
                   >
                     + Outra
                   </button>
-                  <span id="explica-outra">Cadastra um produto que não está na lista</span>
+                  <span className="explica">
+                    <svg viewBox="0 0 40 36" aria-hidden="true">
+                      <path d="M38 11C32 23 18 22 4 18" />
+                      <path d="M10.3 25.8L4 18l9.5-3.3" />
+                    </svg>
+                    <span id="explica-outra">Cadastra um produto que não está na lista</span>
+                  </span>
                 </div>
               </div>
               <button type="button" className="link" onClick={() => setArrumando(!arrumando)}>
