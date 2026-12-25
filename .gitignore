@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+*.log
+# dados financeiros nunca entram no repositório
+*.pdf
+*.xlsx
+*.csv
