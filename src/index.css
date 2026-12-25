@@ -15,7 +15,8 @@
   --aviso-acao: #f2bd5b;
   --foco: #1b4965;
   --titulo: "Fraunces Variable", Georgia, serif;
-  font: 400 18px/1.4 "Outfit Variable", system-ui, sans-serif;
+  /* 18px no padrão; em % para respeitar a letra maior escolhida no navegador. */
+  font: 400 112.5%/1.4 "Outfit Variable", system-ui, sans-serif;
   color: var(--texto);
   background: var(--fundo);
 }
@@ -52,6 +53,9 @@ button { cursor: pointer; touch-action: manipulation; }
   gap: 2px 12px;
   background: var(--topo);
   color: var(--sobre-topo);
+  /* Em tela larga, a cor do topo vai de ponta a ponta. */
+  box-shadow: 0 0 0 100vmax var(--topo);
+  clip-path: inset(0 -100vmax);
 }
 .topo p { font-size: 1rem; }
 .topo h1 { grid-column: 1 / -1; font: 600 1.7rem/1.2 var(--titulo); }
@@ -65,6 +69,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .corrigindo strong { font-size: 1.15rem; font-weight: 600; }
 .produto-atual { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1.15rem; }
 .produto-atual strong { font-weight: 600; }
+.produto-atual .link { flex-shrink: 0; }
+.corrigindo, .produto-atual strong, .aviso span { min-width: 0; overflow-wrap: anywhere; }
 
 main { padding: 20px 16px calc(env(safe-area-inset-bottom) + 170px); }
 
