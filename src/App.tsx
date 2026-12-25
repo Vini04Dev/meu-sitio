@@ -20,7 +20,7 @@ export default function App() {
 
   useEffect(() => {
     if (!aviso) return;
-    const t = setTimeout(() => setAviso(null), 6000);
+    const t = setTimeout(() => setAviso(null), 3500);
     return () => clearTimeout(t);
   }, [aviso]);
 
