@@ -38,3 +38,13 @@ export const daQuinzena = <T extends Valor>(lista: T[], q: Quinzena) =>
 
 /** Passou do dia combinado e o dinheiro não veio. */
 export const atrasado = (r: Valor, hoje: string) => !r.recebido && r.data < hoje;
+
+/** O que falta receber em cada uma das próximas `quantas` quinzenas. */
+export function proximas(lista: Valor[], q: Quinzena, quantas: number) {
+  const saida: { quinzena: Quinzena; falta: number }[] = [];
+  for (let i = 0, atual = q; i < quantas; i++) {
+    atual = vizinha(atual, 1);
+    saida.push({ quinzena: atual, falta: somas(daQuinzena(lista, atual)).falta });
+  }
+  return saida;
+}

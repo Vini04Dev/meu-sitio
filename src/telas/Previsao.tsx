@@ -6,7 +6,7 @@ import { guardarEm } from "../desfazer";
 import DialogoRecebimento from "../DialogoRecebimento";
 import { reais } from "../dinheiro";
 import { diaLocal, nomeDoDia } from "../formato";
-import { atrasado, daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "../quinzena";
+import { atrasado, daQuinzena, nomeDaQuinzena, proximas, quinzenaDe, somas, vizinha } from "../quinzena";
 import type { PropsTela, Tela } from "../tela";
 
 function Previsao({ avisar }: PropsTela) {
@@ -88,7 +88,21 @@ function Previsao({ avisar }: PropsTela) {
           <ul>{esquecidos.map(linha)}</ul>
         </section>
       )}
-
+      {todos && (
+        <section>
+          <h2>Próximas quinzenas</h2>
+          <ul>
+            {proximas(todos, quinzena, 3).map((p) => (
+              <li key={p.quinzena.de}>
+                <button type="button" className="item" onClick={() => setQuinzena(p.quinzena)}>
+                  <span className="item-texto">{nomeDaQuinzena(p.quinzena)}</span>
+                  <span className="item-qtd">{reais(p.falta)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {dialogo && (
         <DialogoRecebimento
           recebimento={dialogo === "novo" ? undefined : dialogo}
