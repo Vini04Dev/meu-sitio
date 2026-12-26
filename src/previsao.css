@@ -2,5 +2,11 @@
 .quinzena h2 { margin: 0; text-align: center; overflow-wrap: anywhere; }
 .quinzena button { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px solid var(--borda); border-radius: 13px; background: var(--papel); }
 .quinzena svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-
+.a-receber { display: grid; gap: 4px; margin-bottom: 12px; padding: 14px 16px; border: 1.5px solid var(--borda); border-radius: 15px; background: var(--papel); }
+.a-receber div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.a-receber dd { margin: 0; font-weight: 600; }
+.a-receber .falta { font-size: 1.2rem; font-weight: 600; }
+.previsto { display: grid; gap: 10px; padding: 12px 16px; border: 1.5px solid var(--borda); border-radius: 15px; background: var(--papel); }
+.previsto-dados { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.previsto .opcao { width: 100%; }
 

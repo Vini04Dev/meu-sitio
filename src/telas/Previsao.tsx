@@ -1,22 +1,41 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import "../previsao.css";
-import { db } from "../db";
-
+import { type Recebimento, db } from "../db";
+import { guardarEm } from "../desfazer";
 import DialogoRecebimento from "../DialogoRecebimento";
 import { reais } from "../dinheiro";
 import { diaLocal, nomeDoDia } from "../formato";
-import { nomeDaQuinzena, quinzenaDe, vizinha } from "../quinzena";
+import { daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "../quinzena";
 import type { PropsTela, Tela } from "../tela";
 
 function Previsao({ avisar }: PropsTela) {
   const [quinzena, setQuinzena] = useState(() => quinzenaDe(diaLocal()));
   const [dialogo, setDialogo] = useState<"novo" | null>(null);
-  const lista = useLiveQuery(
-    () => db.recebimentos.where("data").between(quinzena.de, quinzena.ate, true, true).sortBy("data"),
-    [quinzena.de],
-  );
+  const todos = useLiveQuery(() => db.recebimentos.orderBy("data").toArray());
+  const lista = todos && daQuinzena(todos, quinzena);
+  const { falta, recebido } = somas(lista ?? []);
 
+  async function marcar(r: Recebimento) {
+    const novo = { ...r, recebido: !r.recebido, atualizadoEm: Date.now() };
+    const desfazer = await guardarEm(db.recebimentos, novo);
+    avisar({ texto: `${novo.recebido ? "Recebido" : "Ainda falta"}: ${reais(r.centavos)}`, desfazer });
+  }
+
+  const linha = (r: Recebimento) => (
+    <li key={r.id} className={"previsto"}>
+      <div className="previsto-dados">
+        <span className="item-texto">
+          <strong>{r.descricao}</strong>
+          <span className="item-obs">{nomeDoDia(r.data)}</span>
+        </span>
+        <span className="item-qtd">{reais(r.centavos)}</span>
+      </div>
+      <button type="button" className="opcao" aria-pressed={r.recebido} onClick={() => marcar(r)}>
+        {r.recebido ? "✓ Recebido" : "Marcar como recebido"}
+      </button>
+    </li>
+  );
   return (
     <div className="resumo">
       <div className="quinzena">
@@ -42,17 +61,17 @@ function Previsao({ avisar }: PropsTela) {
             <p className="vazio">Nada previsto para essa quinzena.</p>
           ) : (
             <>
-              <ul>
-                {lista.map((r) => (
-                  <li key={r.id} className="item">
-                    <span className="item-texto">
-                      <strong>{r.descricao}</strong>
-                      <span className="item-obs">{nomeDoDia(r.data)}</span>
-                    </span>
-                    <span className="item-qtd">{reais(r.centavos)}</span>
-                  </li>
-                ))}
-              </ul>
+              <dl className="a-receber">
+                <div className="falta">
+                  <dt>Falta receber</dt>
+                  <dd>{reais(falta)}</dd>
+                </div>
+                <div>
+                  <dt>Já recebeu</dt>
+                  <dd>{reais(recebido)}</dd>
+                </div>
+              </dl>
+              <ul>{lista.map(linha)}</ul>
             </>
           )}
         </section>

@@ -1,3 +1,5 @@
+import type { Recebimento } from "./db";
+
 /** Primeiro e último dia, em AAAA-MM-DD. */
 export type Quinzena = { de: string; ate: string };
 
@@ -23,3 +25,13 @@ export function nomeDaQuinzena(q: Quinzena, anoAtual = new Date().getFullYear())
   const ano = d.getFullYear() === anoAtual ? "" : ` de ${d.getFullYear()}`;
   return `${Number(q.de.slice(8))} a ${Number(q.ate.slice(8))} de ${mes}${ano}`;
 }
+
+type Valor = Pick<Recebimento, "centavos" | "data" | "recebido">;
+
+export function somas(lista: Valor[]) {
+  const somar = (recebido: boolean) => lista.reduce((s, r) => (r.recebido === recebido ? s + r.centavos : s), 0);
+  return { falta: somar(false), recebido: somar(true) };
+}
+
+export const daQuinzena = <T extends Valor>(lista: T[], q: Quinzena) =>
+  lista.filter((r) => r.data >= q.de && r.data <= q.ate);
