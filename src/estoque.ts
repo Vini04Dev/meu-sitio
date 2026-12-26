@@ -1,4 +1,4 @@
-import type { Movimento } from "./db";
+import type { ItemEstoque, Movimento } from "./db";
 
 /** Quanto tem de cada item: a soma de tudo que entrou e saiu. */
 export function saldos(movimentos: Pick<Movimento, "itemId" | "quantidade">[]) {
@@ -8,3 +8,5 @@ export function saldos(movimentos: Pick<Movimento, "itemId" | "quantidade">[]) {
 }
 
 export const unidades = (n: number) => `${n.toLocaleString("pt-BR")} ${Math.abs(n) === 1 ? "unidade" : "unidades"}`;
+
+export const acabando = (item: Pick<ItemEstoque, "minimo">, saldo: number) => item.minimo > 0 && saldo <= item.minimo;

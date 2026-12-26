@@ -4,7 +4,7 @@ import "../estoque.css";
 import { type ItemEstoque, db } from "../db";
 
 import DialogoMovimento, { type TipoMovimento } from "../DialogoMovimento";
-import { saldos, unidades } from "../estoque";
+import { acabando, saldos, unidades } from "../estoque";
 
 import type { PropsTela, Tela } from "../tela";
 
@@ -22,12 +22,13 @@ function Estoque({ avisar }: PropsTela) {
     <div className="estoque resumo">
       {visiveis.map((item) => {
         const tem = saldo.get(item.id) ?? 0;
+        const pouco = acabando(item, tem);
 
         return (
-          <section key={item.id} className="estoque-item">
+          <section key={item.id} className={pouco ? "estoque-item acabando" : "estoque-item"}>
             <h2>{item.nome}</h2>
             <p className="estoque-saldo">{unidades(tem)}</p>
-
+            {pouco && <p className="estoque-aviso">Está acabando. Hora de comprar.</p>}
             <div className="acoes">
               <button type="button" className="secundario" onClick={() => setMovendo({ item, tipo: "entrada" })}>
                 + Chegou
