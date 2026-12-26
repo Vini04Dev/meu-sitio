@@ -1,13 +1,16 @@
 import { useLiveQuery } from "dexie-react-hooks";
-
+import { useState } from "react";
 import "../estoque.css";
-import { db } from "../db";
+import { type ItemEstoque, db } from "../db";
 
+import DialogoMovimento, { type TipoMovimento } from "../DialogoMovimento";
 import { saldos, unidades } from "../estoque";
 
-import type { Tela } from "../tela";
+import type { PropsTela, Tela } from "../tela";
 
-function Estoque() {
+function Estoque({ avisar }: PropsTela) {
+  const [movendo, setMovendo] = useState<{ item: ItemEstoque; tipo: TipoMovimento } | null>(null);
+
   const itens = useLiveQuery(() => db.estoque.toArray());
   const movimentos = useLiveQuery(() => db.movimentos.toArray());
   if (!itens || !movimentos) return null;
@@ -24,9 +27,27 @@ function Estoque() {
           <section key={item.id} className="estoque-item">
             <h2>{item.nome}</h2>
             <p className="estoque-saldo">{unidades(tem)}</p>
+
+            <div className="acoes">
+              <button type="button" className="secundario" onClick={() => setMovendo({ item, tipo: "entrada" })}>
+                + Chegou
+              </button>
+              <button type="button" className="secundario" onClick={() => setMovendo({ item, tipo: "uso" })}>
+                − Usei
+              </button>
+            </div>
           </section>
         );
       })}
+
+      {movendo && (
+        <DialogoMovimento
+          {...movendo}
+          saldo={saldo.get(movendo.item.id) ?? 0}
+          avisar={avisar}
+          onFechar={() => setMovendo(null)}
+        />
+      )}
     </div>
   );
 }
