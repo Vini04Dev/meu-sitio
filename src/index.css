@@ -139,7 +139,7 @@ summary.item .item-texto { flex: 1; }
 .vazio { padding: 48px 12px; text-align: center; color: var(--apagado); }
 
 .menu { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--borda); background: var(--papel); }
-.menu button { display: grid; justify-items: center; gap: 2px; flex: 0 1 240px; padding: 10px; border: 0; background: none; color: var(--apagado); font-size: 1rem; }
+.menu button { display: grid; justify-items: center; gap: 2px; flex: 1 1 0; min-width: 0; max-width: 240px; padding: 10px 2px; border: 0; background: none; color: var(--apagado); font-size: min(1rem, 4.2vw); }
 .menu button[aria-current] { color: var(--cor); font-weight: 700; }
 .menu svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 

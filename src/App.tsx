@@ -7,11 +7,27 @@ import Saudacao from "./Saudacao";
 import { mudarTema, temaAtual } from "./tema";
 import type { Escolha } from "./FiltroDeDatas";
 import Resumo from "./Resumo";
+import type { Aviso } from "./tela";
+import { TELAS } from "./telas";
 
-type Aviso = { texto: string; desfazer: () => Promise<unknown> };
+const MENU = [
+  {
+    id: "anotar",
+    menu: "Anotar",
+    titulo: "Anotar colheita",
+    icone: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v8M8 12h8" />
+      </>
+    ),
+  },
+  { id: "resumo", menu: "Resumo", titulo: "Resumo", icone: <path d="M5 6h14M5 12h14M5 18h9" /> },
+  ...TELAS,
+];
 
 export default function App() {
-  const [tela, setTela] = useState<"anotar" | "resumo">("anotar");
+  const [tela, setTela] = useState("anotar");
   // Fica aqui para o resumo voltar no mesmo dia depois de uma correção.
   const [escolha, setEscolha] = useState<Escolha>({ tipo: "hoje" });
   const [editando, setEditando] = useState<Lancamento | null>(null);
@@ -61,10 +77,12 @@ export default function App() {
     setTema(novo);
   }
 
-  function irPara(t: typeof tela) {
+  function irPara(t: string) {
     setEditando(null);
     setTela(t);
   }
+
+  const Extra = TELAS.find((t) => t.id === tela)?.Conteudo;
 
   return (
     <div className="app">
@@ -94,7 +112,7 @@ export default function App() {
         ) : (
           <Saudacao />
         )}
-        <h1>{editando ? "Corrigir colheita" : tela === "anotar" ? "Anotar colheita" : "Resumo"}</h1>
+        <h1>{editando ? "Corrigir colheita" : MENU.find((t) => t.id === tela)?.titulo}</h1>
       </header>
 
       <main>
@@ -118,6 +136,8 @@ export default function App() {
             </>
           ) : tela === "anotar" ? (
             <Formulario culturas={culturas} onSalvar={salvar} />
+          ) : Extra ? (
+            <Extra avisar={setAviso} />
           ) : (
             <Resumo nome={nome} escolha={escolha} onEscolher={setEscolha} onAbrir={abrir} />
           ))}
@@ -142,19 +162,19 @@ export default function App() {
 
       {!editando && (
         <nav className="menu">
-          <button type="button" aria-current={tela === "anotar" ? "page" : undefined} onClick={() => irPara("anotar")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 8v8M8 12h8" />
-            </svg>
-            Anotar
-          </button>
-          <button type="button" aria-current={tela === "resumo" ? "page" : undefined} onClick={() => irPara("resumo")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 6h14M5 12h14M5 18h9" />
-            </svg>
-            Resumo
-          </button>
+          {MENU.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-current={tela === t.id ? "page" : undefined}
+              onClick={() => irPara(t.id)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {t.icone}
+              </svg>
+              {t.menu}
+            </button>
+          ))}
         </nav>
       )}
     </div>
