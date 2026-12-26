@@ -1,3 +1,9 @@
 .anotar-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; }
 .item-qtd.saiu { color: var(--erro); }
+.saldo { display: grid; gap: 4px; padding: 14px 16px; border: 1.5px solid var(--borda); border-radius: 15px; background: var(--papel); }
+.saldo div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.saldo dd { margin: 0; font-weight: 600; }
+.saldo .sobrou { margin-top: 6px; padding-top: 10px; border-top: 1.5px solid var(--borda); font-size: 1.2rem; font-weight: 600; }
+.saldo .negativo dd { color: var(--erro); }
+.resumo .lista-contas { margin-top: 12px; }
 

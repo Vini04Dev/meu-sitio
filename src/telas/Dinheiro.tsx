@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import "../contas.css";
-
+import { totais } from "../contas";
 import { type TipoConta, db } from "../db";
 import DialogoConta from "../DialogoConta";
 import { reais } from "../dinheiro";
@@ -14,6 +14,7 @@ function Dinheiro({ avisar }: PropsTela) {
   const [dialogo, setDialogo] = useState<{ tipo: TipoConta } | null>(null);
   const contas = useLiveQuery(() => db.contas.where("data").between(de, ate, true, true).toArray(), [de, ate]);
   const lista = contas?.sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm);
+  const { entrou, saiu, sobrou } = totais(lista ?? []);
 
   return (
     <div className="resumo">
@@ -33,7 +34,22 @@ function Dinheiro({ avisar }: PropsTela) {
             <p className="vazio">Nada anotado neste mês.</p>
           ) : (
             <>
-              <ul>
+              <dl className="saldo">
+                <div>
+                  <dt>Entrou</dt>
+                  <dd>{reais(entrou)}</dd>
+                </div>
+                <div>
+                  <dt>Saiu</dt>
+                  <dd>{reais(saiu)}</dd>
+                </div>
+                <div className={sobrou < 0 ? "sobrou negativo" : "sobrou"}>
+                  <dt>{sobrou < 0 ? "Faltou" : "Sobrou"}</dt>
+                  <dd>{reais(Math.abs(sobrou))}</dd>
+                </div>
+              </dl>
+
+              <ul className="lista-contas">
                 {lista.map((c) => (
                   <li key={c.id}>
                     <div className="item">
