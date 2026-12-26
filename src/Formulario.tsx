@@ -1,8 +1,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { type FormEvent, useState } from "react";
+import CampoDia from "./CampoDia";
 import { type Cultura, type Lancamento, db, novoId } from "./db";
 import DialogoCultura from "./DialogoCultura";
-import { diaLocal, mudas, nomeDoDia } from "./formato";
+import { diaLocal, mudas } from "./formato";
 
 const SOMAR = [1, 5, 10, 20, 50, 100];
 const MAXIMO = 99999;
@@ -157,30 +158,7 @@ export default function Formulario({ culturas, inicial, onSalvar, onApagar, onCa
           )}
         </fieldset>
 
-        <fieldset>
-          <legend>Quando?</legend>
-          <div className="linha">
-            <button type="button" className="opcao" aria-pressed={dia === diaLocal()} onClick={() => setData(null)}>
-              Hoje
-            </button>
-            <button
-              type="button"
-              className="opcao"
-              aria-pressed={dia === diaLocal(1)}
-              onClick={() => setData(diaLocal(1))}
-            >
-              Ontem
-            </button>
-            <input
-              type="date"
-              aria-label="Outro dia"
-              value={dia}
-              max={diaLocal()}
-              onChange={(e) => setData(e.target.value || null)}
-            />
-          </div>
-          {dia < diaLocal(1) && <p className="dica">{nomeDoDia(dia)}</p>}
-        </fieldset>
+        <CampoDia data={data} onMudar={setData} />
 
         <label className="campo">
           <span>
