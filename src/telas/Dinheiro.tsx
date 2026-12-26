@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import "../contas.css";
 import { totais } from "../contas";
-import { type TipoConta, db } from "../db";
+import { type Conta, type TipoConta, db } from "../db";
 import DialogoConta from "../DialogoConta";
 import { reais } from "../dinheiro";
 import FiltroDeDatas, { type Escolha, ehUmDia, intervalo } from "../FiltroDeDatas";
@@ -12,7 +12,7 @@ import type { PropsTela, Tela } from "../tela";
 function Dinheiro({ avisar }: PropsTela) {
   const [escolha, setEscolha] = useState<Escolha>({ tipo: "mes" });
   const [de, ate] = intervalo(escolha);
-  const [dialogo, setDialogo] = useState<{ tipo: TipoConta } | null>(null);
+  const [dialogo, setDialogo] = useState<{ tipo: TipoConta; conta?: Conta } | null>(null);
   const contas = useLiveQuery(() => db.contas.where("data").between(de, ate, true, true).toArray(), [de, ate]);
   const lista = contas?.sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm);
   const { entrou, saiu, sobrou } = totais(lista ?? []);
@@ -54,7 +54,7 @@ function Dinheiro({ avisar }: PropsTela) {
               <ul className="lista-contas">
                 {lista.map((c) => (
                   <li key={c.id}>
-                    <div className="item">
+                    <button type="button" className="item" onClick={() => setDialogo({ tipo: c.tipo, conta: c })}>
                       <span className="item-texto">
                         <strong>{c.categoria}</strong>
                         <span className="item-obs">
@@ -66,10 +66,11 @@ function Dinheiro({ avisar }: PropsTela) {
                         {c.tipo === "despesa" ? "− " : "+ "}
                         {reais(c.centavos)}
                       </span>
-                    </div>
+                    </button>
                   </li>
                 ))}
               </ul>
+              <p className="dica">Toque numa linha para corrigir ou apagar.</p>
             </>
           )}
         </section>

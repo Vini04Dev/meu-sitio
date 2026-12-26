@@ -3,7 +3,7 @@ import CampoDia from "./CampoDia";
 import CampoValor from "./CampoValor";
 import { CATEGORIAS } from "./contas";
 import { type Conta, type TipoConta, db, novoId } from "./db";
-import { guardarEm } from "./desfazer";
+import { apagarDe, guardarEm } from "./desfazer";
 import Dialogo from "./Dialogo";
 import { reais } from "./dinheiro";
 import { diaLocal } from "./formato";
@@ -11,15 +11,16 @@ import type { PropsTela } from "./tela";
 
 type Props = PropsTela & {
   tipo: TipoConta;
-
+  /** Ausente quando é uma anotação nova. */
+  conta?: Conta;
   onFechar: () => void;
 };
 
-export default function DialogoConta({ tipo, onFechar, avisar }: Props) {
-  const [centavos, setCentavos] = useState(0);
-  const [categoria, setCategoria] = useState("");
-  const [descricao, setDescricao] = useState("");
-  const [data, setData] = useState<string | null>(null);
+export default function DialogoConta({ tipo, conta, onFechar, avisar }: Props) {
+  const [centavos, setCentavos] = useState(conta?.centavos ?? 0);
+  const [categoria, setCategoria] = useState(conta?.categoria ?? "");
+  const [descricao, setDescricao] = useState(conta?.descricao ?? "");
+  const [data, setData] = useState<string | null>(conta?.data ?? null);
   const [erro, setErro] = useState("");
   const receita = tipo === "receita";
 
@@ -29,26 +30,37 @@ export default function DialogoConta({ tipo, onFechar, avisar }: Props) {
     if (!categoria) return setErro(receita ? "Escolha de onde veio." : "Escolha com o que foi.");
     const agora = Date.now();
     const nova: Conta = {
-      id: novoId(),
+      id: conta?.id ?? novoId(),
       tipo,
       centavos,
       categoria,
       descricao: descricao.trim(),
       data: data ?? diaLocal(),
-      criadoEm: agora,
+      criadoEm: conta?.criadoEm ?? agora,
       atualizadoEm: agora,
     };
     try {
       const desfazer = await guardarEm(db.contas, nova);
-      avisar({ texto: `${receita ? "Entrou" : "Saiu"}: ${reais(centavos)}`, desfazer });
+      avisar({ texto: `${conta ? "Corrigido" : receita ? "Entrou" : "Saiu"}: ${reais(centavos)}`, desfazer });
       onFechar();
     } catch {
       setErro("Não consegui guardar no celular. Tente de novo.");
     }
   }
 
+  async function apagar() {
+    if (!conta) return;
+    try {
+      const desfazer = await apagarDe(db.contas, conta);
+      avisar({ texto: `Apagado: ${reais(conta.centavos)}`, desfazer });
+      onFechar();
+    } catch {
+      setErro("Não consegui apagar. Tente de novo.");
+    }
+  }
+
   return (
-    <Dialogo titulo={receita ? "Entrou dinheiro" : "Saiu dinheiro"} onFechar={onFechar}>
+    <Dialogo titulo={conta ? "Corrigir" : receita ? "Entrou dinheiro" : "Saiu dinheiro"} onFechar={onFechar}>
       <form onSubmit={enviar} noValidate>
         <CampoValor rotulo="Quanto?" centavos={centavos} onMudar={setCentavos} />
         <fieldset>
@@ -86,6 +98,11 @@ export default function DialogoConta({ tipo, onFechar, avisar }: Props) {
           <button type="button" className="secundario" onClick={onFechar}>
             Cancelar
           </button>
+          {conta && (
+            <button type="button" className="secundario perigo" onClick={apagar}>
+              Apagar
+            </button>
+          )}
         </div>
       </form>
     </Dialogo>
