@@ -1,0 +1,6 @@
+.quinzena { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; gap: 8px; }
+.quinzena h2 { margin: 0; text-align: center; overflow-wrap: anywhere; }
+.quinzena button { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px solid var(--borda); border-radius: 13px; background: var(--papel); }
+.quinzena svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+
