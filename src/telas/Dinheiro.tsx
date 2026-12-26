@@ -1,0 +1,79 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
+import "../contas.css";
+
+import { type TipoConta, db } from "../db";
+import DialogoConta from "../DialogoConta";
+import { reais } from "../dinheiro";
+
+import { mesLocal, nomeDoDia, nomeDoPeriodo } from "../formato";
+import type { PropsTela, Tela } from "../tela";
+
+function Dinheiro({ avisar }: PropsTela) {
+  const [de, ate] = mesLocal(0);
+  const [dialogo, setDialogo] = useState<{ tipo: TipoConta } | null>(null);
+  const contas = useLiveQuery(() => db.contas.where("data").between(de, ate, true, true).toArray(), [de, ate]);
+  const lista = contas?.sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm);
+
+  return (
+    <div className="resumo">
+      <div className="anotar-conta">
+        <button type="button" className="principal" onClick={() => setDialogo({ tipo: "receita" })}>
+          + Entrou
+        </button>
+        <button type="button" className="secundario" onClick={() => setDialogo({ tipo: "despesa" })}>
+          − Saiu
+        </button>
+      </div>
+
+      {lista && (
+        <section>
+          <h2>{nomeDoPeriodo(de, ate)}</h2>
+          {lista.length === 0 ? (
+            <p className="vazio">Nada anotado neste mês.</p>
+          ) : (
+            <>
+              <ul>
+                {lista.map((c) => (
+                  <li key={c.id}>
+                    <div className="item">
+                      <span className="item-texto">
+                        <strong>{c.categoria}</strong>
+                        <span className="item-obs">
+                          {nomeDoDia(c.data)}
+                          {c.descricao && ` · ${c.descricao}`}
+                        </span>
+                      </span>
+                      <span className={c.tipo === "despesa" ? "item-qtd saiu" : "item-qtd"}>
+                        {c.tipo === "despesa" ? "− " : "+ "}
+                        {reais(c.centavos)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {dialogo && <DialogoConta {...dialogo} avisar={avisar} onFechar={() => setDialogo(null)} />}
+    </div>
+  );
+}
+
+const tela: Tela = {
+  id: "dinheiro",
+  ordem: 1,
+  menu: "Dinheiro",
+  titulo: "Dinheiro",
+  icone: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M14.8 9.2C14.3 8.3 13.3 8 12 8c-1.6 0-2.8.7-2.8 2s1.2 1.7 2.8 2 2.8.7 2.8 2-1.2 2-2.8 2c-1.3 0-2.3-.4-2.8-1.300M12 6.300V8M12 16v1.7" />
+    </>
+  ),
+  Conteudo: Dinheiro,
+};
+
+export default tela;

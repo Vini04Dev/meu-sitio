@@ -1,0 +1,3 @@
+.anotar-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; }
+.item-qtd.saiu { color: var(--erro); }
+
