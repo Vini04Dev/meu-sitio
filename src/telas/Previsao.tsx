@@ -11,7 +11,7 @@ import type { PropsTela, Tela } from "../tela";
 
 function Previsao({ avisar }: PropsTela) {
   const [quinzena, setQuinzena] = useState(() => quinzenaDe(diaLocal()));
-  const [dialogo, setDialogo] = useState<"novo" | null>(null);
+  const [dialogo, setDialogo] = useState<Recebimento | "novo" | null>(null);
   const todos = useLiveQuery(() => db.recebimentos.orderBy("data").toArray());
   const lista = todos && daQuinzena(todos, quinzena);
   const { falta, recebido } = somas(lista ?? []);
@@ -24,13 +24,13 @@ function Previsao({ avisar }: PropsTela) {
 
   const linha = (r: Recebimento) => (
     <li key={r.id} className={"previsto"}>
-      <div className="previsto-dados">
+      <button type="button" className="previsto-dados" onClick={() => setDialogo(r)}>
         <span className="item-texto">
           <strong>{r.descricao}</strong>
           <span className="item-obs">{nomeDoDia(r.data)}</span>
         </span>
         <span className="item-qtd">{reais(r.centavos)}</span>
-      </div>
+      </button>
       <button type="button" className="opcao" aria-pressed={r.recebido} onClick={() => marcar(r)}>
         {r.recebido ? "✓ Recebido" : "Marcar como recebido"}
       </button>
@@ -72,6 +72,7 @@ function Previsao({ avisar }: PropsTela) {
                 </div>
               </dl>
               <ul>{lista.map(linha)}</ul>
+              <p className="dica">Toque no nome para corrigir ou apagar.</p>
             </>
           )}
         </section>
@@ -79,6 +80,7 @@ function Previsao({ avisar }: PropsTela) {
 
       {dialogo && (
         <DialogoRecebimento
+          recebimento={dialogo === "novo" ? undefined : dialogo}
           diaInicial={quinzena.ate}
           avisar={avisar}
           onGuardar={(data) => setQuinzena(quinzenaDe(data))}
