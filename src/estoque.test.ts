@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { saldos, unidades } from "./estoque.ts";
+
+const movimentos = [
+  { itemId: "gominhas", quantidade: 500 },
+  { itemId: "gominhas", quantidade: -120 },
+  { itemId: "embalagens", quantidade: 100 },
+];
+
+test("saldos soma as entradas e desconta o uso de cada item", () => {
+  const s = saldos(movimentos);
+  assert.equal(s.get("gominhas"), 380);
+  assert.equal(s.get("embalagens"), 100);
+  assert.equal(s.get("outro"), undefined);
+});
+
+test("unidades no singular e no plural", () => {
+  assert.equal(unidades(1), "1 unidade");
+  assert.equal(unidades(0), "0 unidades");
+  assert.equal(unidades(1500), "1.500 unidades");
+});
