@@ -112,10 +112,10 @@ legend { padding: 0; margin-bottom: 10px; font: 600 1.25rem var(--titulo); }
 .secundario { flex: 1; min-height: 54px; border: 1.5px solid var(--borda); border-radius: 13px; background: var(--papel); }
 .perigo { color: var(--erro); }
 
-dialog { width: min(440px, calc(100% - 32px)); margin: 12dvh auto auto; padding: 20px; border: 0; border-radius: 20px; background: var(--fundo); color: inherit; }
+dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 20px; border: 0; border-radius: 20px; background: var(--fundo); color: inherit; }
 dialog::backdrop { background: rgb(28 20 8 / 0.55); }
 dialog form { display: grid; gap: 16px; }
-dialog h2 { font: 600 1.4rem var(--titulo); }
+dialog h2 { margin-bottom: 16px; font: 600 1.4rem var(--titulo); }
 
 .resumo { display: grid; gap: 26px; }
 .resumo h2 { margin-bottom: 10px; font: 600 1.25rem var(--titulo); }

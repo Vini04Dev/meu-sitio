@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { type Cultura, db, novoId } from "./db";
+import Dialogo from "./Dialogo";
 
 type Props = {
   /** null = cadastrar uma nova. */
@@ -13,14 +14,8 @@ type Props = {
 const igual = (a: string, b: string) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }) === 0;
 
 export default function DialogoCultura({ cultura, culturas, onFechar, onCriada, onRetirada }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [nome, setNome] = useState(cultura?.nome ?? "");
   const [erro, setErro] = useState("");
-
-  useEffect(() => {
-    const d = ref.current!;
-    if (!d.open) d.showModal();
-  }, []);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -49,9 +44,8 @@ export default function DialogoCultura({ cultura, culturas, onFechar, onCriada, 
   }
 
   return (
-    <dialog ref={ref} onClose={onFechar} aria-labelledby="titulo-cultura">
+    <Dialogo titulo={cultura ? "Arrumar" : "Novo produto"} onFechar={onFechar}>
       <form onSubmit={enviar}>
-        <h2 id="titulo-cultura">{cultura ? "Arrumar" : "Novo produto"}</h2>
         <label className="campo">
           Nome
           <input autoFocus autoComplete="off" value={nome} onChange={(e) => setNome(e.target.value)} />
@@ -76,6 +70,6 @@ export default function DialogoCultura({ cultura, culturas, onFechar, onCriada, 
         </div>
         {cultura && <p className="dica">Tirar da lista não apaga o que já foi anotado.</p>}
       </form>
-    </dialog>
+    </Dialogo>
   );
 }
