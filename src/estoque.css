@@ -5,5 +5,7 @@
 .estoque-item.acabando { border: 2.5px solid var(--erro); }
 .acabando .estoque-saldo { color: var(--erro); }
 .estoque-aviso { font-weight: 600; color: var(--erro); }
-
+.estoque-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.estoque-topo h2 { min-width: 0; }
+.estoque-topo .link { flex-shrink: 0; }
 
