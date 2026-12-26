@@ -5,7 +5,8 @@ import Formulario from "./Formulario";
 import { mudas, nomeDoDia } from "./formato";
 import Saudacao from "./Saudacao";
 import { mudarTema, temaAtual } from "./tema";
-import Resumo, { type Escolha } from "./Resumo";
+import type { Escolha } from "./FiltroDeDatas";
+import Resumo from "./Resumo";
 
 type Aviso = { texto: string; desfazer: () => Promise<unknown> };
 
