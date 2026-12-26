@@ -8,4 +8,6 @@
 .estoque-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .estoque-topo h2 { min-width: 0; }
 .estoque-topo .link { flex-shrink: 0; }
-
+.estoque-item summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; color: var(--apagado); }
+.estoque-historico li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; padding: 6px 0; border-top: 1px solid var(--borda); }
+.estoque-historico span { min-width: 0; overflow-wrap: anywhere; }

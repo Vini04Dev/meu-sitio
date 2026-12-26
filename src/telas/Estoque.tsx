@@ -1,13 +1,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import "../estoque.css";
-import { type ItemEstoque, db } from "../db";
-
+import { type ItemEstoque, type Movimento, db } from "../db";
+import { apagarDe } from "../desfazer";
 import DialogoItem from "../DialogoItem";
 import DialogoMovimento, { type TipoMovimento } from "../DialogoMovimento";
 import { acabando, saldos, unidades } from "../estoque";
-
+import { nomeDoDia } from "../formato";
 import type { PropsTela, Tela } from "../tela";
+
+const NOMES = { entrada: "Chegou", uso: "Usei", contagem: "Acerto" };
 
 function Estoque({ avisar }: PropsTela) {
   const [movendo, setMovendo] = useState<{ item: ItemEstoque; tipo: TipoMovimento } | null>(null);
@@ -19,12 +21,17 @@ function Estoque({ avisar }: PropsTela) {
   const saldo = saldos(movimentos);
   const visiveis = itens.filter((i) => !i.oculto).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
+  async function apagar(m: Movimento) {
+    const desfazer = await apagarDe(db.movimentos, m);
+    avisar({ texto: `Apagado: ${NOMES[m.tipo]} ${unidades(Math.abs(m.quantidade))}`, desfazer });
+  }
+
   return (
     <div className="estoque resumo">
       {visiveis.map((item) => {
         const tem = saldo.get(item.id) ?? 0;
         const pouco = acabando(item, tem);
-
+        const historico = movimentos.filter((m) => m.itemId === item.id).sort((a, b) => b.criadoEm - a.criadoEm);
         return (
           <section key={item.id} className={pouco ? "estoque-item acabando" : "estoque-item"}>
             <div className="estoque-topo">
@@ -51,6 +58,25 @@ function Estoque({ avisar }: PropsTela) {
             <button type="button" className="link" onClick={() => setMovendo({ item, tipo: "contagem" })}>
               Contei e está diferente
             </button>
+            {historico.length > 0 && (
+              <details>
+                <summary>Ver histórico</summary>
+                <ul className="estoque-historico">
+                  {historico.slice(0, 30).map((m) => (
+                    <li key={m.id}>
+                      <span>
+                        {NOMES[m.tipo]}: {m.quantidade > 0 ? "+" : "−"}
+                        {Math.abs(m.quantidade).toLocaleString("pt-BR")} · {nomeDoDia(m.data)}
+                      </span>
+                      <button type="button" className="link" onClick={() => apagar(m)}>
+                        Apagar
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {historico.length > 30 && <p className="dica">Mostrando os 30 últimos.</p>}
+              </details>
+            )}
           </section>
         );
       })}
