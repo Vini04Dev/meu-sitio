@@ -6,7 +6,7 @@ import { guardarEm } from "../desfazer";
 import DialogoRecebimento from "../DialogoRecebimento";
 import { reais } from "../dinheiro";
 import { diaLocal, nomeDoDia } from "../formato";
-import { daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "../quinzena";
+import { atrasado, daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "../quinzena";
 import type { PropsTela, Tela } from "../tela";
 
 function Previsao({ avisar }: PropsTela) {
@@ -15,6 +15,10 @@ function Previsao({ avisar }: PropsTela) {
   const todos = useLiveQuery(() => db.recebimentos.orderBy("data").toArray());
   const lista = todos && daQuinzena(todos, quinzena);
   const { falta, recebido } = somas(lista ?? []);
+  const hoje = diaLocal();
+  // Os atrasados de outras quinzenas aparecem na atual, para não ficarem esquecidos lá atrás.
+  const naAtual = quinzena.de === quinzenaDe(hoje).de;
+  const esquecidos = naAtual ? (todos ?? []).filter((r) => atrasado(r, hoje) && r.data < quinzena.de) : [];
 
   async function marcar(r: Recebimento) {
     const novo = { ...r, recebido: !r.recebido, atualizadoEm: Date.now() };
@@ -23,11 +27,12 @@ function Previsao({ avisar }: PropsTela) {
   }
 
   const linha = (r: Recebimento) => (
-    <li key={r.id} className={"previsto"}>
+    <li key={r.id} className={"previsto" + (atrasado(r, hoje) ? " atrasado" : "")}>
       <button type="button" className="previsto-dados" onClick={() => setDialogo(r)}>
         <span className="item-texto">
           <strong>{r.descricao}</strong>
           <span className="item-obs">{nomeDoDia(r.data)}</span>
+          {atrasado(r, hoje) && <span className="atraso">Passou do dia</span>}
         </span>
         <span className="item-qtd">{reais(r.centavos)}</span>
       </button>
@@ -75,6 +80,12 @@ function Previsao({ avisar }: PropsTela) {
               <p className="dica">Toque no nome para corrigir ou apagar.</p>
             </>
           )}
+        </section>
+      )}
+      {esquecidos.length > 0 && (
+        <section>
+          <h2>Atrasados</h2>
+          <ul>{esquecidos.map(linha)}</ul>
         </section>
       )}
 

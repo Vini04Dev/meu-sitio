@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "./quinzena.ts";
+import { atrasado, daQuinzena, nomeDaQuinzena, quinzenaDe, somas, vizinha } from "./quinzena.ts";
 
 test("quinzenaDe corta no dia 15 e vai até o fim do mês", () => {
   assert.deepEqual(quinzenaDe("2026-12-15"), { de: "2026-12-01", ate: "2026-12-15" });
@@ -30,4 +30,11 @@ const lista = [
 test("soma separado o que falta e o que já veio na quinzena", () => {
   const q = quinzenaDe("2026-12-26");
   assert.deepEqual(somas(daQuinzena(lista, q)), { falta: 5050, recebido: 20000 });
+});
+
+test("atrasado é só o que passou do dia sem ser pago", () => {
+  assert.deepEqual(
+    lista.map((r) => atrasado(r, "2026-12-31")),
+    [true, false, false, false],
+  );
 });

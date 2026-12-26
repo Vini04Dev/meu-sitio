@@ -35,3 +35,6 @@ export function somas(lista: Valor[]) {
 
 export const daQuinzena = <T extends Valor>(lista: T[], q: Quinzena) =>
   lista.filter((r) => r.data >= q.de && r.data <= q.ate);
+
+/** Passou do dia combinado e o dinheiro não veio. */
+export const atrasado = (r: Valor, hoje: string) => !r.recebido && r.data < hoje;
