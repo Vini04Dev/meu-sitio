@@ -125,7 +125,15 @@ dialog h2 { font: 600 1.4rem var(--titulo); }
 .item strong { font-weight: 600; }
 .item-obs { font-size: 1rem; color: var(--apagado); }
 .item-qtd { flex-shrink: 0; max-width: 50%; font-weight: 600; text-align: right; color: var(--cor); }
-.resumo > input { width: 100%; margin-top: -14px; }
+.filtro { display: grid; gap: 12px; }
+.periodo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 12px; }
+.filtro input { width: 100%; min-width: 0; }
+summary.item { min-height: 54px; cursor: pointer; list-style: none; }
+summary.item::-webkit-details-marker { display: none; }
+summary.item::after { content: ""; flex-shrink: 0; width: 9px; height: 9px; margin: -4px 2px 0 0; border: solid var(--apagado); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+details[open] > summary.item::after { margin-top: 5px; transform: rotate(225deg); }
+summary.item .item-texto { flex: 1; }
+.resumo .dias { margin: 8px 0 8px 14px; padding-left: 12px; border-left: 3px solid var(--cor); }
 .total { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; padding: 14px 16px; border-radius: 15px; background: var(--cor); color: var(--sobre-cor); font-weight: 600; }
 .total span:last-child { text-align: right; }
 .vazio { padding: 48px 12px; text-align: center; color: var(--apagado); }
