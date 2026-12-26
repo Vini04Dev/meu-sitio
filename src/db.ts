@@ -24,6 +24,57 @@ export type Lancamento = {
   atualizadoEm: number;
 };
 
+export type TipoConta = "receita" | "despesa";
+
+export type Conta = {
+  id: string;
+  tipo: TipoConta;
+  /** Sempre positivo; quem diz se entrou ou saiu é o tipo. */
+  centavos: number;
+  categoria: string;
+  descricao: string;
+  data: string;
+  criadoEm: number;
+  atualizadoEm: number;
+};
+
+export type ItemEstoque = {
+  id: string;
+  nome: string;
+  /** Avisa quando sobrar isso ou menos. 0 = sem aviso. */
+  minimo: number;
+  oculto: boolean;
+  atualizadoEm: number;
+};
+
+/** O saldo do estoque é a soma dos movimentos, então nada se perde ao corrigir. */
+export type Movimento = {
+  id: string;
+  itemId: string;
+  tipo: "entrada" | "uso" | "contagem";
+  /** Positivo quando entra, negativo quando sai. */
+  quantidade: number;
+  data: string;
+  criadoEm: number;
+};
+
+/** Dinheiro que o mercado ainda vai pagar, ou já pagou. */
+export type Recebimento = {
+  id: string;
+  descricao: string;
+  centavos: number;
+  /** Dia previsto para receber. */
+  data: string;
+  recebido: boolean;
+  criadoEm: number;
+  atualizadoEm: number;
+};
+
+const ESTOQUE_INICIAL: ItemEstoque[] = [
+  { id: "gominhas", nome: "Gominhas", minimo: 0, oculto: false, atualizadoEm: 0 },
+  { id: "embalagens", nome: "Embalagens", minimo: 0, oculto: false, atualizadoEm: 0 },
+];
+
 const CULTURAS_INICIAIS = [
   "Alface americana",
   "Alface crespa",
@@ -47,6 +98,10 @@ export function novoId() {
 export const db = new Dexie("meu-sitio") as Dexie & {
   culturas: EntityTable<Cultura, "id">;
   lancamentos: EntityTable<Lancamento, "id">;
+  contas: EntityTable<Conta, "id">;
+  estoque: EntityTable<ItemEstoque, "id">;
+  movimentos: EntityTable<Movimento, "id">;
+  recebimentos: EntityTable<Recebimento, "id">;
 };
 
 db.version(1).stores({
@@ -82,6 +137,16 @@ db.version(3).upgrade(async (tx) => {
   await tabela.bulkAdd(linhas);
 });
 
+// Versão 4: tabelas novas. Só acrescenta; as colheitas não são tocadas.
+db.version(4)
+  .stores({
+    contas: "id, data",
+    estoque: "id",
+    movimentos: "id, itemId",
+    recebimentos: "id, data",
+  })
+  .upgrade((tx) => tx.table("estoque").bulkAdd(ESTOQUE_INICIAL));
+
 /**
  * Guarda uma anotação nova ou corrigida. Se já existe outra do mesmo produto, dia e
  * unidade, soma nela em vez de criar mais uma linha.
@@ -110,4 +175,5 @@ export function guardar(l: Lancamento) {
 
 db.on("populate", (tx) => {
   void tx.table("culturas").bulkAdd(CULTURAS_INICIAIS.map((nome) => ({ id: novoId(), nome, oculta: false })));
+  void tx.table("estoque").bulkAdd(ESTOQUE_INICIAL);
 });
