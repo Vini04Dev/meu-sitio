@@ -99,7 +99,7 @@ legend { padding: 0; margin-bottom: 10px; font: 600 1.25rem var(--titulo); }
 
 .link { min-height: 48px; padding: 0; border: 0; background: none; color: var(--apagado); text-decoration: underline; text-underline-offset: 4px; }
 
-.campo { display: grid; gap: 8px; font-weight: 500; }
+.campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; font-weight: 500; }
 .campo small { font-size: 1rem; font-weight: 400; color: var(--apagado); }
 .campo textarea, .campo input, .campo select { width: 100%; font-weight: 400; resize: vertical; }
 
@@ -114,7 +114,7 @@ legend { padding: 0; margin-bottom: 10px; font: 600 1.25rem var(--titulo); }
 
 dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 20px; border: 0; border-radius: 20px; background: var(--fundo); color: inherit; }
 dialog::backdrop { background: rgb(28 20 8 / 0.55); }
-dialog form { display: grid; gap: 16px; }
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 dialog h2 { margin-bottom: 16px; font: 600 1.4rem var(--titulo); }
 
 .resumo { display: grid; gap: 26px; }
