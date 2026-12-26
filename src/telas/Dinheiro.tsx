@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import "../contas.css";
-import { totais } from "../contas";
+import { porCategoria, totais } from "../contas";
 import { type Conta, type TipoConta, db } from "../db";
 import DialogoConta from "../DialogoConta";
 import { reais } from "../dinheiro";
@@ -50,6 +50,28 @@ function Dinheiro({ avisar }: PropsTela) {
                   <dd>{reais(Math.abs(sobrou))}</dd>
                 </div>
               </dl>
+              {(["despesa", "receita"] as const).map((tipo) => {
+                const linhas = porCategoria(lista, tipo);
+                return (
+                  linhas.length > 0 && (
+                    <details key={tipo} className="por-categoria">
+                      <summary className="item">
+                        <strong className="item-texto">
+                          {tipo === "despesa" ? "Com o que gastou" : "De onde veio"}
+                        </strong>
+                      </summary>
+                      <dl className="saldo">
+                        {linhas.map(([categoria, valor]) => (
+                          <div key={categoria}>
+                            <dt>{categoria}</dt>
+                            <dd>{reais(valor)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  )
+                );
+              })}
 
               <ul className="lista-contas">
                 {lista.map((c) => (

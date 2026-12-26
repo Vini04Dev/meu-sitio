@@ -6,4 +6,6 @@
 .saldo .sobrou { margin-top: 6px; padding-top: 10px; border-top: 1.5px solid var(--borda); font-size: 1.2rem; font-weight: 600; }
 .saldo .negativo dd { color: var(--erro); }
 .resumo .lista-contas { margin-top: 12px; }
+.por-categoria { margin-top: 8px; }
+.por-categoria .saldo { margin: 8px 0; }
 
