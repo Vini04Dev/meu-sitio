@@ -3,14 +3,15 @@ import { useState } from "react";
 import "../previsao.css";
 import { db } from "../db";
 
+import DialogoRecebimento from "../DialogoRecebimento";
 import { reais } from "../dinheiro";
 import { diaLocal, nomeDoDia } from "../formato";
 import { nomeDaQuinzena, quinzenaDe, vizinha } from "../quinzena";
-import type { Tela } from "../tela";
+import type { PropsTela, Tela } from "../tela";
 
-function Previsao() {
+function Previsao({ avisar }: PropsTela) {
   const [quinzena, setQuinzena] = useState(() => quinzenaDe(diaLocal()));
-
+  const [dialogo, setDialogo] = useState<"novo" | null>(null);
   const lista = useLiveQuery(
     () => db.recebimentos.where("data").between(quinzena.de, quinzena.ate, true, true).sortBy("data"),
     [quinzena.de],
@@ -31,6 +32,9 @@ function Previsao() {
           </svg>
         </button>
       </div>
+      <button type="button" className="principal" onClick={() => setDialogo("novo")}>
+        + Vou receber
+      </button>
 
       {lista && (
         <section>
@@ -52,6 +56,15 @@ function Previsao() {
             </>
           )}
         </section>
+      )}
+
+      {dialogo && (
+        <DialogoRecebimento
+          diaInicial={quinzena.ate}
+          avisar={avisar}
+          onGuardar={(data) => setQuinzena(quinzenaDe(data))}
+          onFechar={() => setDialogo(null)}
+        />
       )}
     </div>
   );
