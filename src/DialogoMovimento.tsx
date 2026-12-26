@@ -2,15 +2,16 @@ import { type FormEvent, useState } from "react";
 import { type ItemEstoque, type Movimento, db, novoId } from "./db";
 import { guardarEm } from "./desfazer";
 import Dialogo from "./Dialogo";
-import { unidades } from "./estoque";
+import { acerto, unidades } from "./estoque";
 import { diaLocal } from "./formato";
 import type { PropsTela } from "./tela";
 
-export type TipoMovimento = "entrada" | "uso";
+export type TipoMovimento = Movimento["tipo"];
 
 const TITULOS: Record<TipoMovimento, string> = {
   entrada: "Quantas chegaram?",
   uso: "Quantas você usou?",
+  contagem: "Quantas tem de verdade?",
 };
 const SOMAR = [1, 10, 50, 100, 500, 1000];
 const MAXIMO = 999_999;
@@ -29,9 +30,12 @@ export default function DialogoMovimento({ item, tipo, saldo, avisar, onFechar }
   async function enviar(e: FormEvent) {
     e.preventDefault();
     const n = Number(quantidade);
-    if (!n) return setErro("Diga a quantidade.");
-    if (tipo === "uso" && n > saldo) return setErro(`Aqui só tem ${unidades(Math.max(0, saldo))}.`);
-    const mudanca = tipo === "uso" ? -n : n;
+    // Na contagem, zero é uma resposta válida: acabou tudo.
+    if (!quantidade || (!n && tipo !== "contagem")) return setErro("Diga a quantidade.");
+    if (tipo === "uso" && n > saldo)
+      return setErro(`Aqui só tem ${unidades(Math.max(0, saldo))}. Se tiver mais, use "Contei e está diferente".`);
+    const mudanca = tipo === "contagem" ? acerto(n, saldo) : tipo === "uso" ? -n : n;
+    if (!mudanca) return onFechar();
     const movimento: Movimento = {
       id: novoId(),
       itemId: item.id,

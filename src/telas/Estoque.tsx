@@ -48,6 +48,9 @@ function Estoque({ avisar }: PropsTela) {
                 − Usei
               </button>
             </div>
+            <button type="button" className="link" onClick={() => setMovendo({ item, tipo: "contagem" })}>
+              Contei e está diferente
+            </button>
           </section>
         );
       })}

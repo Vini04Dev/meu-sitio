@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acabando, saldos, unidades } from "./estoque.ts";
+import { acabando, acerto, saldos, unidades } from "./estoque.ts";
 
 const movimentos = [
   { itemId: "gominhas", quantidade: 500 },
@@ -25,4 +25,9 @@ test("acabando avisa no limite, e nunca quando não há limite", () => {
   assert.equal(acabando({ minimo: 100 }, 101), false);
   assert.equal(acabando({ minimo: 100 }, 100), true);
   assert.equal(acabando({ minimo: 0 }, 0), false);
+});
+
+test("acerto leva o saldo exatamente ao que foi contado", () => {
+  assert.equal(380 + acerto(350, 380), 350);
+  assert.equal(-20 + acerto(0, -20), 0);
 });

@@ -10,3 +10,6 @@ export function saldos(movimentos: Pick<Movimento, "itemId" | "quantidade">[]) {
 export const unidades = (n: number) => `${n.toLocaleString("pt-BR")} ${Math.abs(n) === 1 ? "unidade" : "unidades"}`;
 
 export const acabando = (item: Pick<ItemEstoque, "minimo">, saldo: number) => item.minimo > 0 && saldo <= item.minimo;
+
+/** Quanto falta somar (ou tirar) para o saldo virar o que ela contou. */
+export const acerto = (contado: number, saldo: number) => contado - saldo;
