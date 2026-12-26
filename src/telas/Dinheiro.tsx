@@ -5,12 +5,13 @@ import { totais } from "../contas";
 import { type TipoConta, db } from "../db";
 import DialogoConta from "../DialogoConta";
 import { reais } from "../dinheiro";
-
-import { mesLocal, nomeDoDia, nomeDoPeriodo } from "../formato";
+import FiltroDeDatas, { type Escolha, ehUmDia, intervalo } from "../FiltroDeDatas";
+import { nomeDoDia, nomeDoPeriodo } from "../formato";
 import type { PropsTela, Tela } from "../tela";
 
 function Dinheiro({ avisar }: PropsTela) {
-  const [de, ate] = mesLocal(0);
+  const [escolha, setEscolha] = useState<Escolha>({ tipo: "mes" });
+  const [de, ate] = intervalo(escolha);
   const [dialogo, setDialogo] = useState<{ tipo: TipoConta } | null>(null);
   const contas = useLiveQuery(() => db.contas.where("data").between(de, ate, true, true).toArray(), [de, ate]);
   const lista = contas?.sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm);
@@ -26,12 +27,13 @@ function Dinheiro({ avisar }: PropsTela) {
           − Saiu
         </button>
       </div>
+      <FiltroDeDatas escolha={escolha} onEscolher={setEscolha} />
 
       {lista && (
         <section>
-          <h2>{nomeDoPeriodo(de, ate)}</h2>
+          <h2>{ehUmDia(escolha) ? nomeDoDia(de) : nomeDoPeriodo(de, ate)}</h2>
           {lista.length === 0 ? (
-            <p className="vazio">Nada anotado neste mês.</p>
+            <p className="vazio">Nada anotado {ehUmDia(escolha) ? "nesse dia" : "nesse período"}.</p>
           ) : (
             <>
               <dl className="saldo">
